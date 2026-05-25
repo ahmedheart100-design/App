@@ -2,74 +2,268 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>نظام التاجر الذكي - تسجيل الدخول</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لوحة قيادة لمسة أنوثة | تسجيل الدخول</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --bg-main: #060814;
+            --glass-bg: rgba(15, 19, 36, 0.45);
+            --glass-border: rgba(244, 143, 177, 0.15);
+            --accent-pink: #f48fb1;
+            --accent-neon: #00ebc7; /* التوهج الساحر المائل للـ النيون المتناسق مع الواجهة */
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --main-gradient: radial-gradient(circle at 50% 30%, #11142e 0%, #060814 80%);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+
         body {
-            background-color: #121212;
-            color: #ffffff;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-main);
+            background-image: var(--main-gradient);
+            color: var(--text-primary);
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            padding: 20px;
         }
-        .login-card {
-            background-color: #1e1e1e;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            width: 360px;
+
+        /* تأثير التوهج النيوني المشع بالخلفية السفلى للواجهة */
+        body::before {
+            content: '';
+            position: absolute;
+            bottom: -150px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 235, 199, 0.2) 0%, rgba(6, 8, 20, 0) 70%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 400px;
+            animation: containerFadeIn 0.5s ease;
+        }
+
+        /* ستايل اللوجو الفخم الدائري المرتكز في أعلى الواجهة بالمنتصف */
+        .brand-logo-zone {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .brand-logo-zone img {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 2px solid var(--glass-border);
+            box-shadow: 0 0 25px rgba(244, 143, 177, 0.2);
+            object-fit: cover;
+        }
+        .brand-logo-zone h2 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-top: 12px;
+            color: var(--text-primary);
+            letter-spacing: 0.5px;
+        }
+
+        /* الكارت الزجاجي الشفاف العصري (Glassmorphism) */
+        .glass-login-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 35px 30px;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
             text-align: center;
         }
-        h2 { color: #ff5252; margin-bottom: 30px; }
-        .input-group { margin-bottom: 20px; text-align: right; }
-        label { display: block; margin-bottom: 5px; color: #bbb; }
-        input {
-            width: 100%;
-            padding: 12px;
-            border-radius: 6px;
-            border: 1px solid #333;
-            background-color: #252525;
-            color: #fff;
-            box-sizing: border-box;
-            font-size: 16px;
+
+        .input-group {
+            margin-bottom: 22px;
+            text-align: right;
+            position: relative;
         }
-        input:focus { border-color: #ff5252; outline: none; }
-        .btn {
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            padding-right: 4px;
+        }
+
+        /* تصميم الحقول بـ أيقونات داخلية ناعمة وشفافية ممتازة */
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            right: 15px;
+            color: var(--text-secondary);
+            font-size: 16px;
+            transition: color 0.2s;
+        }
+
+        .input-wrapper input {
             width: 100%;
-            padding: 12px;
-            background-color: #ff5252;
-            color: white;
+            padding: 14px 45px 14px 15px;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            background: rgba(22, 27, 50, 0.6);
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: all 0.25s ease;
+            text-align: right;
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--accent-pink);
+            background: rgba(22, 27, 50, 0.9);
+            box-shadow: 0 0 15px rgba(244, 143, 177, 0.15);
+        }
+
+        .input-wrapper input:focus + i {
+            color: var(--accent-pink);
+        }
+
+        /* زر الدخول العريض المضيء المتناسق مع الديزاين الجديد */
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent-pink), #ec407a);
+            color: #060814;
             border: none;
-            border-radius: 6px;
-            font-size: 18px;
-            font-weight: bold;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 800;
             cursor: pointer;
             margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(236, 64, 122, 0.25);
         }
-        .btn:hover { background-color: #ff3333; }
-        .error { color: #ff4444; margin-top: 15px; font-size: 14px; }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(236, 64, 122, 0.4);
+            opacity: 0.95;
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        /* ستايل التنبيه الفوري للأخطاء بشكل متناسق أسفل الكارت */
+        .error-container {
+            background: rgba(244, 67, 54, 0.1);
+            border: 1px solid rgba(244, 67, 54, 0.2);
+            color: #ff5252;
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 13.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            animation: shakeError 0.4s ease;
+        }
+
+        /* النجمة المضيئة بالأسفل كأيقونة جمالية مقتبسة من الهوية الرسمية */
+        .bottom-glow-icon {
+            text-align: center;
+            margin-top: 30px;
+            color: var(--accent-neon);
+            font-size: 20px;
+            opacity: 0.7;
+            text-shadow: 0 0 15px var(--accent-neon);
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        /* الأنميشن والتأثيرات الحركية الفخمة للواجهة */
+        @keyframes containerFadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 0.9; transform: scale(1.1); }
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        @media (max-width: 480px) {
+            .glass-login-card { padding: 30px 20px; border-radius: 20px; }
+            .brand-logo-zone img { width: 95px; height: 95px; }
+            .brand-logo-zone h2 { font-size: 21px; }
+        }
     </style>
 </head>
 <body>
 
-<div class="login-card">
-    <h2>تسجيل الدخول للنظام</h2>
-    <form method="POST">
-        <div class="input-group">
-            <label>اسم المستخدم</label>
-            <input type="text" name="username" required>
-        </div>
-        <div class="input-group">
-            <label>كلمة المرور</label>
-            <input type="password" name="password" required>
-        </div>
-        <button type="submit" class="btn">دخول للنظام</button>
-    </form>
-    {% if error %}
-        <div class="error">{{ error }}</div>
-    {% endif %}
+<div class="login-container">
+    
+    <div class="brand-logo-zone">
+        <img src="/static/12.jpg" onerror="this.src='https://www.webintoapp.com/store/logo/719759.png'" alt="لمسة أنوثة">
+        <h2>لوحة قيادة لمسة أنوثة</h2>
+    </div>
+
+    <div class="glass-login-card">
+        <form method="POST">
+            <div class="input-group">
+                <label>اسم المستخدم</label>
+                <div class="input-wrapper">
+                    <input type="text" name="username" placeholder="اكتب اسم الحساب الحصري..." required autocomplete="off">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>كلمة المرور</label>
+                <div class="input-wrapper">
+                    <input type="password" name="password" placeholder="اكتب الرمز السري للأمان..." required>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-submit">دخول للنظام <i class="fa-solid fa-arrow-right-to-bracket" style="margin-right:5px; font-size:14px;"></i></button>
+        </form>
+
+        {% if error %}
+            <div class="error-container">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>{{ error }}</span>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="bottom-glow-icon">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+    </div>
 </div>
 
 </body>
