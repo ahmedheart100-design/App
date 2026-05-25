@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لوحة قيادة لمسة أنوثة | Store Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #070913;      
+            --bg-card: #0f1324;      
+            --bg-input: #161b32;     
+            --accent-pink: #f48fb1;
+            --accent-purple: #ab47bc;
+            --accent-gold: #d4af37;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --border-color: #1e2544;
+            --glow-pink: rgba(244, 143, 177, 0.15);
+            --sidebar-width: 280px;
+            --main-gradient: radial-gradient(circle at 50% 0%, #171836 0%, #070913 75%);
+        }
+
+        /* ستايل الثيم النهاري المضيء المريح للعين للتبديل الفوري */
+        body.light-theme {
+            --bg-main: #f0f2f5;
+            --bg-card: #ffffff;
+            --bg-input: #f8fafc;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --main-gradient: radial-gradient(circle at 50% 0%, #e2e8f0 0%, #f0f2f5 75%);
+        }
+        
+        /* ستايل واجهة الخلفية البديلة للتطبيق */
+        body.alt-background {
+            --main-gradient: linear-gradient(135deg, #0b0f19 0%, #111827 50%, #030712 100%);
+        }
+        body.light-theme.alt-background {
+            --main-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg-main); background-image: var(--main-gradient); color: var(--text-primary); 
+            min-height: 100vh; overflow-x: hidden; position: relative; transition: background 0.3s, color 0.3s;
+        }
+
+        .top-navbar-panel {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--bg-card); opacity: 0.95; backdrop-filter: blur(15px);
+            padding: 15px 30px; border-bottom: 1px solid var(--border-color);
+            position: fixed; top: 0; left: 0; right: 0; height: 75px; z-index: 99;
+        }
+        .right-header-side { display: flex; align-items: center; gap: 20px; }
+        .burger-menu-btn { 
+            background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-primary); 
+            font-size: 22px; padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+        }
+        .burger-menu-btn:hover { background: var(--accent-pink); color: #000; }
+        
+        /* 🎯 توسيط شامل واحترافي للعناوين الرئيسية في منصف الشاشة بالكامل */
+        .dynamic-header-title { 
+            position: absolute; left: 50%; transform: translateX(-50%);
+            font-size: 22px; font-weight: 800; color: var(--text-primary); 
+            text-align: center; pointer-events: none;
+        }
+        
+        .meta-user-zone { display: flex; align-items: center; gap: 15px; margin-right: auto; }
+        .nav-meta-pill { font-size: 13px; color: var(--text-secondary); background: var(--bg-input); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border-color); }
+
+        .lamsa-sidebar {
+            width: var(--sidebar-width); height: 100vh; background: var(--bg-card);
+            border-left: 1px solid var(--border-color); position: fixed; right: calc(var(--sidebar-width) * -1); top: 0;
+            display: flex; flex-direction: column; padding: 25px 20px; z-index: 9999;
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: -10px 0 30px rgba(0,0,0,0.4);
+        }
+        .lamsa-sidebar.open-sidebar { right: 0; }
+        .sidebar-brand { display: flex; justify-content: space-between; align-items: center; margin-bottom: 35px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); }
+        .sidebar-brand h2 { font-size: 20px; color: var(--accent-pink); font-weight: 800; }
+        .close-sidebar-x { font-size: 20px; color: var(--text-secondary); cursor: pointer; transition: 0.2s; }
+        .close-sidebar-x:hover { color: #ff5252; }
+        .sidebar-links-list { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+        .menu-item-link { 
+            display: flex; align-items: center; gap: 12px; padding: 14px 18px; 
+            color: var(--text-secondary); text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 14.5px; transition: all 0.2s ease; cursor: pointer;
+        }
+        .menu-item-link:hover, .menu-item-link.active-link { background: var(--bg-input); color: var(--accent-pink); border-right: 4px solid var(--accent-pink); }
+        .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); backdrop-filter: blur(2px); z-index: 9998; }
+        .sidebar-overlay.show-overlay { display: block; }
+
+        .main-workspace-container { width: 100%; padding: 105px 30px 40px 30px; min-height: 100vh; }
+        
+        /* 🔓 شاشة كاملة حرة ومفروضة بدون تقييد للارتفاع ومرنة للمستقبل وعصرية بالفلترة */
+        .isolated-view-page { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: none; animation: pageFadeIn 0.35s ease; width: 100%; height: auto; }
+        .isolated-view-page.active-page { display: block; }
+        
+        /* تجميل وتنسيق القوائم المنسدلة للفلترة لتصبح في غاية الأناقة والاحترافية */
+        .filter-panel-bar { display: flex; flex-wrap: wrap; gap: 15px; background: var(--bg-input); padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid var(--border-color); align-items: center; }
+        .filter-control { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); padding: 10px 20px; border-radius: 8px; font-size: 14px; outline: none; font-weight: 600; cursor: pointer; transition: all 0.2s; min-width: 160px; text-align: right; }
+        .filter-control:focus { border-color: var(--accent-pink); }
+        
+        .inner-dashboard-grid { display: grid; grid-template-columns: 2.2fr 1fr; gap: 25px; }
+        .right-stats-column { display: flex; flex-direction: column; gap: 15px; }
+        .stat-box-mini { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; position: relative; }
+        .stat-box-mini h4 { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; text-align: right; }
+        .stat-box-mini .num { font-size: 28px; font-weight: 800; text-align: right; color: var(--text-primary); }
+        .card-purple { border-right: 4px solid var(--accent-purple); }
+        .card-orange { border-right: 4px solid #ff9800; } .card-orange .num { color: #ff9800; }
+        .card-red { border-right: 4px solid #f44336; } .card-red .num { color: #ff5252; }
+        .card-green { border-right: 4px solid #4caf50; } .card-green .num { color: #81c784; }
+
+        .table-responsive-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 15px; border-radius: 10px; }
+        table { width: 100%; border-collapse: collapse; text-align: right; }
+        th, td { padding: 14px 16px; border-bottom: 1px solid var(--border-color); font-size: 14px; vertical-align: middle; color: var(--text-primary); }
+        th { color: var(--text-secondary); background: var(--bg-input); font-weight: 700; }
+
+        .status-pill { padding: 6px 14px; border-radius: 6px; font-size: 12.5px; font-weight: bold; border: none; color: white; cursor: pointer; outline: none; }
+        .pill-new { background-color: #2196f3; } .pill-process { background-color: #ff9800; }
+        .pill-delivery { background-color: #9c27b0; } .pill-success { background-color: #4caf50; } .pill-returned { background-color: #f44336; }
+        .stock-alert-danger { background: rgba(244, 67, 54, 0.08) !important; color: #ff5252 !important; }
+
+        .bahera-style-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; width: 100%; max-width: 850px; margin: 0 auto; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+        .bahera-card-header { background: var(--bg-input); color: var(--text-primary); padding: 18px; font-size: 18px; font-weight: bold; text-align: center; border-bottom: 1px solid var(--border-color); }
+        .bahera-card-body { padding: 40px; background-color: var(--bg-card); }
+        .bahera-form-row { display: flex; align-items: center; margin-bottom: 20px; }
+        .bahera-form-row label { width: 140px; font-size: 14px; font-weight: 600; color: var(--text-secondary); text-align: right; padding-left: 20px; }
+        .bahera-input-field { flex: 1; padding: 12px 15px; background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 6px; text-align: right; outline: none; font-size: 14px; transition: all 0.2s; }
+        .bahera-input-field:focus { border-color: var(--accent-pink); }
+        .bahera-submit-center-container { display: flex; justify-content: center; width: 100%; margin-top: 10px; gap: 15px; }
+        .bahera-submit-btn { background: linear-gradient(135deg, var(--accent-pink), #ec407a); color: #000; border: none; padding: 12px 60px; font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: all 0.3s; width: 50%; text-align: center; }
+        .bahera-submit-btn:hover { opacity: 0.9; }
+
+        /* ستايل زر الشحن الجماعي الفخم والمميز المضاف للواجهة */
+        .btn-bulk-delivery { background: linear-gradient(135deg, #9c27b0, #e91e63); color: #fff !important; font-weight: bold; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-size: 13.5px; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn-bulk-delivery:hover { opacity: 0.9; box-shadow: 0 4px 12px rgba(156, 39, 176, 0.3); }
+
+        .actions-dropdown-container { position: relative; display: inline-block; }
+        .actions-trigger-btn { background: #e91e63; color: #ffffff; border: none; padding: 6px 16px; font-size: 12.5px; font-weight: bold; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .actions-dropdown-menu { display: none; position: absolute; top: 100%; right: 0; background: var(--bg-input); min-width: 120px; border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); z-index: 100; overflow: hidden; }
+        .actions-dropdown-menu.show-menu { display: block; }
+        .dropdown-menu-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; color: var(--text-primary); border: none; background: none; text-align: right; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .dropdown-menu-item:hover { background: rgba(255,255,255,0.05); }
+
+        .modal { display: none; position: fixed; z-index: 99999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .modal-content { background: var(--bg-card); border: 1px solid var(--border-color); padding: 0; border-radius: 12px; width: 95%; max-width: 700px; overflow: hidden; }
+        .modal-inner-header { background: var(--bg-input); padding: 16px 20px; font-size: 16px; font-weight: bold; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .modal-inner-body { padding: 30px 25px; }
+        .input-group { display: flex; align-items: center; margin-bottom: 16px; }
+        .input-group label { width: 130px; color: var(--text-secondary); font-size: 13.5px; font-weight: 600; text-align: right; padding-left: 15px; }
+        .input-group input, .input-group select { flex: 1; padding: 11px 14px; background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 6px; text-align: right; outline: none; font-size: 13.5px; }
+
+        /* 📱 تحسينات التوافق التلقائي الفوري لمقاسات وأبعاد شاشات الموبايل المتنوعة */
+        @media (max-width: 768px) {
+            .main-workspace-container { padding: 95px 15px 30px 15px; }
+            .inner-dashboard-grid { grid-template-columns: 1fr; gap: 15px; }
+            .bahera-card-body { padding: 20px 15px; }
+            .bahera-form-row, .input-group { flex-direction: column; align-items: flex-start; gap: 6px; }
+            .bahera-form-row label, .input-group label { width: 100%; text-align: right; padding-left: 0; }
+            .bahera-input-field, .input-group input, .input-group select { width: 100%; }
+            .bahera-submit-btn { width: 100%; padding: 14px; }
+            .top-navbar-panel { padding: 15px; }
+            .nav-meta-pill { display: none; } 
+            .dynamic-header-title { font-size: 16px; }
+            .menu-item-link { padding: 16px 20px; font-size: 16px; }
+            
+            /* 🎯 جعل الـ Sidebar مرن مئة بالمئة ليناسب عرض شاشة أي موبايل بدقة */
+            .lamsa-sidebar { width: 85%; max-width: 300px; right: -100%; }
+            .lamsa-sidebar.open-sidebar { right: 0; }
+            
+            /* منع تمدد الجداول خارج حواف الشاشة وتوسيعها للموبايل */
+            .table-responsive-wrapper { margin-top: 10px; border-radius: 8px; }
+            th, td { padding: 10px 8px; font-size: 13px; }
+            
+            /* توزيع أزرار الفلترة بشكل متناسق في الموبايل */
+            .filter-panel-bar { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
+            .filter-control { width: 100%; min-width: 100%; }
+            
+            /* تنسيق شبكة الأدمن والتحكم الإداري للموظفات على الموبايل */
+            #staffPage > div { grid-template-columns: 1fr !important; gap: 15px !important; }
+        }
+        @keyframes pageFadeIn { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebarMenu()"></div>
+
+    <header class="top-navbar-panel">
+        <div class="right-header-side">
+            <button class="burger-menu-btn" onclick="openSidebarMenu()">☰</button>
+        </div>
+        <div class="dynamic-header-title" id="topDynamicTitle">الرئيسية</div>
+        <div class="meta-user-zone">
+            <div class="nav-meta-pill"><i class="fa-solid fa-clock"></i> <span id="live-clock"></span></div>
+            <div class="nav-meta-pill"><i class="fa-solid fa-user-tie" style="color:var(--accent-pink)"></i> الصلاحية: <strong style="color:var(--accent-pink)">{{ username }}</strong></div>
+        </div>
+    </header>
+
+    <nav class="lamsa-sidebar" id="lamsaSidebar">
+        <div class="sidebar-brand">
+            <h2>لمسة أنوثة</h2>
+            <div class="close-sidebar-x" onclick="closeSidebarMenu()">✕</div>
+        </div>
+        <ul class="sidebar-links-list">
+            <li class="menu-item-link active-link" id="link-homePage" onclick="navigationRouter('homePage', 'الرئيسية', this)"><i class="fa-solid fa-chart-pie"></i> الرئيسية</li>
+            {% if role in ['owner', 'admin', 'orders_staff'] %}
+            <li class="menu-item-link" id="link-addOrderPage" onclick="navigationRouter('addOrderPage', 'اضافة طلب', this)"><i class="fa-solid fa-circle-plus"></i> اضافة طلب</li>
+            <li class="menu-item-link" id="link-searchPage" onclick="navigationRouter('searchPage', 'البحث', this)"><i class="fa-solid fa-magnifying-glass"></i> البحث</li>
+            <li class="menu-item-link" id="link-ordersLogPage" onclick="navigationRouter('ordersLogPage', 'الطلبات', this)"><i class="fa-solid fa-boxes-stacked"></i> الطلبات</li>
+            <li class="menu-item-link" id="link-processingPage" onclick="navigationRouter('processingPage', 'معالجة', this)"><i class="fa-solid fa-list-check"></i> سجل المعالجة</li>
+            {% endif %}
+            {% if role == 'owner' %}
+            <li class="menu-item-link" id="link-inventoryPage" onclick="navigationRouter('inventoryPage', 'المخزن', this)"><i class="fa-solid fa-warehouse"></i> المخزن الإداري</li>
+            <li class="menu-item-link" id="link-staffPage" onclick="navigationRouter('staffPage', 'الكادر والتحكم الإداري', this)"><i class="fa-solid fa-user-shield"></i> كادر الموظفات والصلاحيات</li>
+            <li class="menu-item-link" id="link-financePage" onclick="navigationRouter('financePage', 'الخزينة', this)"><i class="fa-solid fa-sack-dollar"></i> الأرباح والخزينة</li>
+            {% endif %}
+            <li class="menu-item-link" id="link-settingsPage" onclick="navigationRouter('settingsPage', 'إعدادات المظهر', this)"><i class="fa-solid fa-sliders"></i> الإعدادات والتصميم</li>
+            <li class="menu-item-link" style="margin-top: 25px; color: #ff5252;" onclick="window.location.href='/logout'"><i class="fa-solid fa-power-off"></i> تسجيل الخروج</li>
+        </ul>
+    </nav>
+
+    <main class="main-workspace-container" id="systemMainContainer">
+
+        <div id="homePage" class="isolated-view-page active-page">
+            <div class="inner-dashboard-grid">
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="stat-box-mini" style="border-right: 4px solid var(--accent-gold); display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4>أعلى موديل طلباً من سجل المبيعات الفعلي</h4>
+                            <h3 style="color:var(--accent-pink); margin-top:5px;">{{ top_product.name if top_product else 'لا توجد عمليات مبيعات حالياً' }}</h3>
+                            <span style="font-size:13px; color:var(--text-secondary);">إجمالي مبيعاته الحالية: {{ top_product.sales if top_product else '0' }} قطعة</span>
+                        </div>
+                        <i class="fa-solid fa-crown" style="font-size: 40px; color: var(--accent-gold); opacity: 0.25;"></i>
+                    </div>
+                    {% if role == 'owner' %}
+                    <div class="stat-box-mini" style="border-right: 4px solid var(--accent-purple); display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <h4>تأكيد إرسال الشحنات الجديدة لشركة الفهد السريع</h4>
+                            <p style="font-size:12px; color:var(--text-secondary); margin-top:4px;">ضغطة واحدة تحول كافة طلبات (جديد / تجهيز) إلى حالة شحن (توصيل)</p>
+                        </div>
+                        <button class="btn-bulk-delivery" onclick="executeBulkShipmentToDelivery()"><i class="fa-solid fa-truck-fast"></i> تحويل الشحنات بيد الشركة 🚚</button>
+                    </div>
+                    {% endif %}
+                    <div class="stat-box-mini" style="border-right: 4px solid #f44336;">
+                        <h4 style="color:#ff5252;"><i class="fa-solid fa-bell"></i> مركز التنبيه الفوري لنواقص المستودع</h4>
+                        <div style="margin-top:10px;">
+                            {% for alert in alerts %} <div class="stock-alert-danger" style="padding:10px; border-radius:6px; margin-bottom:5px; font-size:13px;">{{ alert }}</div> {% endfor %}
+                            {% if not alerts %} <p style="color:var(--text-secondary); font-size:13px;">جرد المستودع سليم وممتاز، وكل الموديلات متوفرة بكثرة! ✅</p> {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="right-stats-column">
+                    <div class="stat-box-mini card-purple"><h4>طلبيات جديدة غير معالجة</h4><div class="num">{{ count_new }} طلب</div></div>
+                    <div class="stat-box-mini card-orange"><h4>طلبات قيد التجهيز بالمكتب</h4><div class="num">{{ count_process }} طلب</div></div>
+                    <div class="stat-box-mini card-red"><h4>طلبيات معلقة ومتأخرة</h4><div class="num">{{ count_delayed }} طلب متأخر</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="addOrderPage" class="isolated-view-page">
+            <div class="bahera-style-card" style="margin-bottom: 25px; border-color: var(--accent-gold);">
+                <div class="bahera-card-header" style="background: var(--bg-input); color: var(--accent-gold);"><i class="fa-solid fa-wand-magic-sparkles"></i> مساعد الفرز بالذكاء الاصطناعي والـ Cliq</div>
+                <div class="bahera-card-body" style="padding: 20px;">
+                    <div class="bahera-form-row">
+                        <label style="width: 160px;">انسخ رسالة الزبون هنا</label>
+                        <textarea id="aiRawText" rows="3" class="bahera-input-field" placeholder="الزق الكليشة العربية هنا وسيقوم النظام بترجمة الأرقام وفرز الحقول آلياً" style="resize:none; font-family:inherit;"></textarea>
+                    </div>
+                    <div class="bahera-submit-center-container">
+                        <button type="button" class="bahera-submit-btn" style="background: linear-gradient(135deg, #00ebc7, #00b4d8); width: 100%;" onclick="runSmartAIParser()">✨ تشغيل التحليل والفرز التلقائي فوراً</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bahera-style-card">
+                <div class="bahera-card-header">اضافة طلب</div>
+                <div class="bahera-card-body">
+                    <form onsubmit="submitFormWithoutPageLeave(event, '/add_order')">
+                        <div class="bahera-form-row"><label>اسم الزبون</label><input type="text" name="customer_name" id="order_name" class="bahera-input-field"></div>
+                        <div class="bahera-form-row"><label>هاتف الزبون</label><input type="text" name="phone" id="order_phone" class="bahera-input-field" required oninput="validatePhoneLimit(this)" placeholder="07XXXXXXXXX"></div>
+                        <div class="bahera-form-row">
+                            <label>المحافظة</label>
+                            <select name="governorate" id="order_gov" class="bahera-input-field" style="height: 45px; direction: rtl;">
+                                <option value="أربيل">أربيل</option><option value="الأنبار">الأنبار</option><option value="بابل">بابل</option><option value="بغداد" selected>بغداد</option><option value="البصرة">البصرة</option><option value="دهوك">دهوك</option><option value="القادسية">القادسية</option><option value="ديالى">ديالى</option><option value="ذي قار">ذي قار</option><option value="السليمانية">السليمانية</option><option value="صلاح الدين">صلاح الدين</option><option value="كركوك">كركوك</option><option value="كربلاء">كربلاء</option><option value="المثنى">المثنى</option><option value="ميسان">ميسان</option><option value="النجف">النجف</option><option value="نينوى">نينوى</option><option value="واسط">واسط</option>
+                            </select>
+                        </div>
+                        <div class="bahera-form-row"><label>المنطقة</label><input type="text" name="address" id="order_address" class="bahera-input-field" required></div>
+                        <div class="bahera-form-row"><label>نوع البضاعة</label><input type="text" name="product_name" id="order_prod" class="bahera-input-field" required></div>
+                        <div class="bahera-form-row"><label>سعر القطعة المفردة</label><input type="text" class="bahera-input-field money-format" name="single_price" id="order_price" required oninput="formatInputMoney(this)"></div>
+                        <div class="bahera-form-row"><label>عدد القطع</label><input type="text" name="qty" id="order_qty" value="1" class="bahera-input-field" required oninput="this.value = convertArabicNumbers(this.value).replace(/[^0-9]/g, '')"></div>
+                        <div class="bahera-form-row"><label>الملاحظات</label><input type="text" name="delivery_agent" class="bahera-input-field" value="شركة الفهد السريع"></div>
+                        <div class="bahera-submit-center-container"><button type="submit" class="bahera-submit-btn">اضافة</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="searchPage" class="isolated-view-page">
+            <div class="bahera-style-card">
+                <div class="bahera-card-header">البحث عن طلب</div>
+                <div class="bahera-card-body">
+                    <form onsubmit="executeAdvancedSearch(event)">
+                        <div class="bahera-form-row">
+                            <label>المحافظة</label>
+                            <select name="governorate" class="bahera-input-field" style="height: 45px; direction: rtl;">
+                                <option value="">اختر المحافظة (الكل)</option>
+                                <option value="أربيل">أربيل</option><option value="الأنبار">الأنبار</option><option value="بابل">بابل</option><option value="بغداد">بغداد</option><option value="البصرة">البصرة</option><option value="دهوك">دهوك</option><option value="القادسية">القادسية</option><option value="ديالى">ديالى</option><option value="ذي قار">ذي قار</option><option value="السليمانية">السليمانية</option><option value="صلاح الدين">صلاح الدين</option><option value="كركوك">كركوك</option><option value="كربلاء">كربلاء</option><option value="المثنى">المثنى</option><option value="ميسان">ميسان</option><option value="النجف">النجف</option><option value="نينوى">نينوى</option><option value="واسط">واسط</option>
+                            </select>
+                        </div>
+                        <div class="bahera-form-row"><label>التاريخ</label><input type="text" name="date_created" class="bahera-input-field" placeholder="السنة\الشهر\اليوم (مثال: 2026-05-24)"></div>
+                        <div class="bahera-form-row"><label>رقم الطلب</label><input type="number" name="order_id" class="bahera-input-field" placeholder="اكتب المعرف الرقمي للطلب..."></div>
+                        <div class="bahera-form-row"><label>رقم الوصل</label><input type="text" name="receipt_no" class="bahera-input-field" placeholder="رقم وصل الشحنة الحية..."></div>
+                        <div class="bahera-form-row"><label>اسم الزبون</label><input type="text" name="customer_name" class="bahera-input-field"></div>
+                        <div class="bahera-form-row"><label>هاتف الزبون</label><input type="text" name="phone" class="bahera-input-field" oninput="validatePhoneLimit(this)" placeholder="07XXXXXXXXX"></div>
+                        <div class="bahera-form-row">
+                            <label>حالة الطلب</label>
+                            <select name="status" class="bahera-input-field" style="height: 45px; direction: rtl;">
+                                <option value="">حدد الحالة (الكل)</option>
+                                <option value="جديد">جديد 🔵</option><option value="تجهيز">تجهيز 🟠</option><option value="توصيل">توصيل 🟣</option><option value="مكتمل">مكتمل 🟢</option><option value="راجع">راجع 🔴</option>
+                            </select>
+                        </div>
+                        <div class="bahera-submit-center-container"><button type="submit" class="bahera-submit-btn">بحث</button></div>
+                    </form>
+                </div>
+            </div>
+            <div class="table-responsive-wrapper" style="margin-top: 30px; display: none;" id="searchResultsTableWrapper">
+                <table>
+                    <thead><tr><th>#</th><th>رقم الوصل</th><th>الزبون</th><th>الهاتف</th><th>المحافظة</th><th>العنوان والمنطقة</th><th>نوع البضاعة</th><th>العدد</th><th>السعر الكلي</th><th>حالة الطلب</th><th>الإجراءات ⚙️</th></tr></thead>
+                    <tbody id="searchResultsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="ordersLogPage" class="isolated-view-page">
+            <div class="filter-panel-bar"><input type="text" id="orderPhoneSearch" class="filter-control" style="width: 100%; max-width: 300px;" onkeyup="filterOrdersAdvanced()" placeholder="ابحث باسم أو هاتف الزبون في الطلبات..."></div>
+            <div class="table-responsive-wrapper" id="liveOrdersTableWrapper">
+                <table>
+                    <thead><tr><th>#</th><th>الزبون</th><th>الهاتف</th><th>المحافظة</th><th>العنوان والمنطقة</th><th>نوع البضاعة</th><th>العدد</th><th>السعر الإجمالي</th><th>الحالة</th><th>الإجراءات ⚙️</th></tr></thead>
+                    <tbody>
+                        {% for order in all_orders %}
+                        <tr class="adv-order-row">
+                            <td>#{{ order[0] }}</td><td><strong>{{ order[1] }}</strong></td><td class="o-phone" style="color:var(--accent-pink); font-weight:bold;">{{ order[2] }}</td><td class="o-gov">{{ order[3] }}</td><td>{{ order[4] }}</td><td><span style="background: rgba(244,143,177,0.1); padding: 4px 8px; border-radius: 6px; color: var(--accent-pink);">{{ order[5] }}</span></td><td>{{ order[6] }} ق</td><td style="color:#81c784; font-weight:bold;" class="price-format-cell">{{ order[7] }}</td>
+                            <td><span class="status-pill {% if order[8]=='جديد' %}pill-new{% elif order[8]=='تجهيز' %}pill-process{% elif order[8]=='توصيل' %}pill-delivery{% elif order[8]=='مكتمل' %}pill-success{% else %}pill-returned{% endif %}">{{ order[8] }}</span></td>
+                            <td>
+                                <div class="actions-dropdown-container">
+                                    <button class="actions-trigger-btn" onclick="toggleDropdownMenu(event, this)">الإجراءات <i class="fa-solid fa-chevron-down"></i></button>
+                                    <div class="actions-dropdown-menu">
+                                        <button class="dropdown-menu-item" onclick="openOrderEditModal('{{ order[0] }}','{{ order[1] }}','{{ order[2] }}','{{ order[3] }}','{{ order[4] }}','{{ order[5] }}','{{ order[6] }}','{{ order[7] }}','{{ order[10] }}')">✏️ تعديل</button>
+                                        <button class="dropdown-menu-item delete-item-btn" style="color:#ff5252;" onclick="deleteItemInPlace(event, '/delete_order/{{ order[0] }}')">❌ حذف</button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="processingPage" class="isolated-view-page">
+            <div class="filter-panel-bar">
+                <select id="procFilterGov" class="filter-control" onchange="filterProcessingAdvanced()">
+                    <option value="">كل المحافظات</option><option value="بغداد">بغداد</option><option value="ديالى">ديالى</option><option value="بابل">bابل</option><option value="كربلاء">كربلاء</option><option value="النجف">النجف</option><option value="البصرة">البصرة</option><option value="أربيل">أربيل</option><option value="الأنبار">الأنبار</option><option value="دهوك">دهوك</option><option value="القادسية">القادسية</option><option value="ذي قار">ذي قار</option><option value="السليمانية">السليمانية</option><option value="صلاح الدين">صلاح الدين</option><option value="كركوك">كركوك</option><option value="المثنى">المثنى</option><option value="ميسان">ميسان</option><option value="نينوى">نينوى</option><option value="واسط">واسط</option>
+                </select>
+                <select id="procFilterStatus" class="filter-control" onchange="filterProcessingAdvanced()">
+                    <option value="">كل الحالات</option><option value="جديد">جديد 🔵</option><option value="تجهيز">تجهيز 🟠</option><option value="توصيل">توصيل 🟣</option><option value="مكتمل">مكتمل 🟢</option><option value="راجع">راجع 🔴</option>
+                </select>
+            </div>
+            <div class="table-responsive-wrapper" id="liveProcessingTableWrapper">
+                <table id="processingTable">
+                    <thead><tr><th>#</th><th>تتبع الباركود QR</th><th>الزبون</th><th>الهاتف</th><th>المحافظة</th><th>العنوان والمنطقة</th><th>الموديل</th><th>العدد</th><th>السعر الكلي</th><th>حالة الشحن والتوصيل 🔄</th><th>الإجراءات ⚙️</th></tr></thead>
+                    <tbody>
+                        {% for order in all_orders %}
+                        <tr class="proc-order-row">
+                            <td>#{{ order[0] }}</td><td><span style="font-family: monospace; font-size:11px; background:var(--bg-input); padding:3px 6px; border-radius:4px; color:var(--accent-gold); border:1px dashed rgba(212,175,55,0.3);"><i class="fa-solid fa-qrcode"></i> {{ order[12] }}</span></td><td><strong>{{ order[1] }}</strong></td><td class="p-phone" style="color:var(--accent-pink); font-weight:bold;">{{ order[2] }}</td><td class="p-gov">{{ order[3] }}</td><td>{{ order[4] }}</td><td><span style="background: rgba(244,143,177,0.1); padding: 4px 8px; border-radius: 6px; color: var(--accent-pink);">{{ order[5] }}</span></td><td>{{ order[6] }} ق</td><td style="color:#81c784; font-weight:bold;" class="price-format-cell">{{ order[7] }}</td>
+                            <td>
+                                <select class="status-pill {% if order[8]=='جديد' %}pill-new{% elif order[8]=='تجهيز' %}pill-process{% elif order[8]=='توصيل' %}pill-delivery{% elif order[8]=='مكتمل' %}pill-success{% else %}pill-returned{% endif %}" onchange="changeStatusOnTheFly('{{ order[0] }}', this)">
+                                    <option value="جديد" {% if order[8]=='جديد' %}selected{% endif %}>جديد 🔵</option><option value="تجهيز" {% if order[8]=='تجهيز' %}selected{% endif %}>تجهيز 🟠</option><option value="توصيل" {% if order[8]=='توصيل' %}selected{% endif %}>توصيل 🟣</option><option value="مكتمل" {% if order[8]=='مكتمل' %}selected{% endif %}>مكتمل 🟢</option><option value="راجع" {% if order[8]=='راجع' %}selected{% endif %}>راجع 🔴</option>
+                                </select>
+                            </td>
+                            <td>
+                                <div class="actions-dropdown-container">
+                                    <button class="actions-trigger-btn" onclick="toggleDropdownMenu(event, this)">الإجراءات <i class="fa-solid fa-chevron-down"></i></button>
+                                    <div class="actions-dropdown-menu">
+                                        <button class="dropdown-menu-item" onclick="openOrderEditModal('{{ order[0] }}','{{ order[1] }}','{{ order[2] }}','{{ order[3] }}','{{ order[4] }}','{{ order[5] }}','{{ order[6] }}','{{ order[7] }}','{{ order[10] }}')">✏️ تعديل</button>
+                                        <button class="dropdown-menu-item delete-item-btn" style="color:#ff5252;" onclick="deleteItemInPlace(event, '/delete_order/{{ order[0] }}')">❌ حذف</button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if role == 'owner' %}
+        <div id="staffPage" class="isolated-view-page">
+            <div style="display:grid; grid-template-columns:1fr 1.3fr; gap:25px;">
+                <div style="display:flex; flex-direction:column; gap:20px;">
+                    <div style="background:var(--bg-input); padding:20px; border-radius:14px; border:1px solid var(--border-color);">
+                        <h4 style="color:var(--accent-gold); margin-bottom:15px;"><i class="fa-solid fa-user-lock"></i> تعديل يوزر وبأسورد أي حساب بالنظام (حظر أمني للـ Owner)</h4>
+                        <form onsubmit="submitStaffModificationForm(event)">
+                            <div class="input-group"><label>اسم اليوزر المستهدف</label><input type="text" name="target_username" required placeholder="مثال: staff1"></div>
+                            <div class="input-group"><label>الرمز السري الجديد</label><input type="text" name="new_password" placeholder="اتركه فارغاً لعدم التعديل"></div>
+                            <div class="input-group">
+                                <label>تغيير الصلاحية</label>
+                                <select name="new_role">
+                                    <option value="">لا تغير الصلاحية</option>
+                                    <option value="orders_staff">كادر إدخال وفرز (Staff)</option>
+                                    <option value="owner">مدير صلاحية كاملة (Owner)</option>
+                                </select>
+                            </div>
+                            <div class="bahera-submit-center-container"><button type="submit" class="bahera-submit-btn" style="background: linear-gradient(135deg, var(--accent-purple), #8e24aa); color:#fff; width:100%;">تعديل وحظر الجلسة فورا 🔒</button></div>
+                        </form>
+                    </div>
+                    <div style="background:var(--bg-input); padding:20px; border-radius:14px; border:1px solid var(--border-color);">
+                        <h4 style="color:var(--accent-pink); margin-bottom:15px;">👤 إضافة حساب موظفة جديد</h4>
+                        <form onsubmit="submitFormWithoutPageLeave(event, '/add_staff')">
+                            <div class="input-group"><label>اسم المستخدم</label><input type="text" name="username" required placeholder="huda_lamsa"></div>
+                            <div class="input-group"><label>كلمة المرور</label><input type="password" name="password" required placeholder="******"></div>
+                            <div class="input-group">
+                                <label>نوع الصلاحية</label>
+                                <select name="staff_role"><option value="orders_staff">معالجة طلبات فقط 📝</option><option value="admin">أدمن شامل 👑</option></select>
+                            </div>
+                            <div class="bahera-submit-center-container"><button type="submit" class="bahera-submit-btn">اضافة حساب</button></div>
+                        </form>
+                    </div>
+                </div>
+                <div style="background:var(--bg-input); padding:20px; border-radius:14px; border:1px solid var(--border-color); max-height:550px; overflow-y:auto;" id="liveActivityLogWrapper">
+                    <h4 style="color:var(--text-primary); margin-bottom:15px;"><i class="fa-solid fa-user-secret"></i> سجل تحركات ومراقبة نشاط الكادر</h4>
+                    {% for log in activity_logs %}
+                    <div style="font-size:12.5px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.02);"><span style="color:var(--accent-pink);">[{{ log[2] }}]</span> <strong>{{ log[0] }}</strong>: {{ log[1] }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div id="inventoryPage" class="isolated-view-page">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h3 style="color: var(--accent-gold);">📦 جرد مواد المخزن الإداري</h3>
+                <button class="filter-control" style="background: #4caf50; color: white; font-weight: bold; border:none; cursor:pointer;" onclick="openModal('addProductModal')">➕ إضافة قطعة جديدة للمخزن</button>
+            </div>
+            <div class="filter-panel-bar"><input type="text" id="prodSearchInput" class="filter-control" style="width:100%; max-width:350px;" onkeyup="filterInventoryTable()" placeholder="ابحث باسم الموديل أو القماش بالمستودع..."></div>
+            <div class="table-responsive-wrapper" id="liveInventoryTableWrapper">
+                <table id="inventoryTable">
+                    <thead><tr><th>اسم الموديل</th><th>نوع القماش</th><th>نوع التصميم</th><th>الكمية المتوفرة</th><th>سعر الشراء الفعلي</th><th>سعر البيع للجمهور</th><th>إجراء</th></tr></thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr class="{% if product[4] <= 3 %}stock-alert-danger{% endif %}">
+                            <td><strong class="inv-name">{{ product[1] }}</strong></td><td class="inv-fabric">{{ product[2] }}</td><td>{{ product[3] }}</td><td><strong>{{ product[4] }} قطعة</strong></td><td style="color:#ffb74d;" class="price-format-cell">{{ product[5] }}</td><td style="color:#81c784; font-weight:bold;" class="price-format-cell">{{ product[6] }}</td>
+                            <td>
+                                <div class="actions-dropdown-container">
+                                    <button class="actions-trigger-btn" onclick="toggleDropdownMenu(event, this)">الإجراءات <i class="fa-solid fa-chevron-down"></i></button>
+                                    <div class="actions-dropdown-menu">
+                                        <button class="dropdown-menu-item" onclick="openProductEditModal('{{ product[0] }}','{{ product[1] }}','{{ product[2] }}','{{ product[3] }}','{{ product[4] }}','{{ product[5] }}','{{ product[6] }}','{{ product[7] }}')">✏️ تعديل</button>
+                                        <button class="dropdown-menu-item delete-item-btn" style="color:#ff5252;" onclick="deleteItemInPlace(event, '/delete_product/{{ product[0] }}')">❌ حذف</button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="financePage" class="isolated-view-page">
+            <h3 style="color: #4caf50; margin-bottom: 25px;"><i class="fa-solid fa-money-check-dollar"></i> تقارير وحسابات الخزينة الكلية</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;" id="liveFinanceWrapper">
+                <div class="stat-box-mini card-green" style="text-align:center;"><h4>إجمالي كاش واردات مبيعات اليوم الكلية المعالجة</h4><div class="num price-format-cell" id="dayCashField">{{ today_profit }}</div></div>
+                <div class="stat-box-mini card-purple" style="text-align:center;"><h4>الوارد الكلي التقديري الشهري الفعلي للبراند</h4><div class="num price-format-cell" id="monthCashField">{{ today_profit * 30 }}</div></div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div id="settingsPage" class="isolated-view-page">
+            <div class="bahera-style-card">
+                <div class="bahera-card-header"><i class="fa-solid fa-palette"></i> تخصيص مظهر وتصميم واجهة لوحة القيادة</div>
+                <div class="bahera-card-body" style="padding: 30px;">
+                    <div style="display:flex; flex-direction:column; gap:20px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-input); padding:15px; border-radius:10px; border:1px solid var(--border-color);">
+                            <div><strong>الوضع المضيء / الوضع المظلم (Theme Mode)</strong><p style="font-size:12px; color:var(--text-secondary); margin-top:4px;">بدل ألوان السيستم بالكامل لحماية وراحة عينك أثناء الإدخال المستمر</p></div>
+                            <button class="actions-trigger-btn" style="background:var(--accent-purple);" onclick="toggleSystemThemeMode()"><i class="fa-solid fa-circle-half-stroke"></i> تبديل الإضاءة الآن</button>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-input); padding:15px; border-radius:10px; border:1px solid var(--border-color);">
+                            <div><strong>تبديل خلفية واجهة النظام (App Background)</strong><p style="font-size:12px; color:var(--text-secondary); margin-top:4px;">تغيير واجهة الديزاين بين الخلفية الدائرية المشعة والخلفية المستوية المريحة</p></div>
+                            <button class="actions-trigger-btn" style="background:var(--accent-gold); color:#000;" onclick="toggleSystemBackgroundStyle()"><i class="fa-solid fa-wand-magic-sparkles"></i> تغيير الخلفية البديلة</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="orderEditModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-inner-header"><span style="color: var(--accent-pink);"><i class="fa-solid fa-pen-to-square"></i> تعديل بيانات الطلب</span><span style="cursor: pointer; color: var(--text-secondary);" onclick="closeModal('orderEditModal')">✕</span></div>
+            <div class="modal-inner-body">
+                <form onsubmit="submitFormWithoutPageLeave(event, '/edit_order_data')">
+                    <input type="hidden" name="id" id="edit_o_id">
+                    <div class="input-group"><label>اسم الزبون</label><input type="text" name="customer_name" id="edit_o_name"></div>
+                    <div class="input-group"><label>هاتف الزبون</label><input type="text" name="phone" id="edit_o_phone" required oninput="validatePhoneLimit(this)"></div>
+                    <div class="input-group">
+                        <label>المحافظة</label>
+                        <select name="governorate" id="edit_o_gov" style="direction: rtl;">
+                            <option value="أربيل">أربيل</option><option value="الأنبار">الأنبار</option><option value="بابل">بابل</option><option value="بغداد">بغداد</option><option value="البصرة">البصرة</option><option value="دهوك">دهوك</option><option value="القادسية">القادسية</option><option value="ديالى">ديالى</option><option value="ذي قار">ذي قار</option><option value="السليمانية">السليمانية</option><option value="صلاح الدين">صلاح الدين</option><option value="كركوك">كركوك</option><option value="كربلاء">كربلاء</option><option value="المثنى">المثنى</option><option value="ميسان">ميسان</option><option value="النجف">النجف</option><option value="نينوى">نينوى</option><option value="واسط">واسط</option>
+                        </select>
+                    </div>
+                    <div class="input-group"><label>المنطقة</label><input type="text" name="address" id="edit_o_address" required></div>
+                    <div class="input-group"><label>نوع البضاعة</label><input type="text" name="product_name" id="edit_o_prod" required></div>
+                    <div class="input-group"><label>سعر القطعة المفردة</label><input type="text" name="single_price" id="edit_o_price" required oninput="formatInputMoney(this)"></div>
+                    <div class="input-group"><label>عدد القطع</label><input type="text" name="qty" id="edit_o_qty" required oninput="this.value = convertArabicNumbers(this.value).replace(/[^0-9]/g, '')"></div>
+                    <div class="input-group"><label>الملاحظات</label><input type="text" name="delivery_agent" id="edit_o_agent"></div>
+                    <div class="bahera-submit-center-container"><button type="submit" class="bahera-submit-btn">تحديث</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="addProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-inner-header"><span style="color: #4caf50;"><i class="fa-solid fa-box-open"></i> إضافة قطعة جديدة للمستودع</span><span style="cursor: pointer; color: var(--text-secondary);" onclick="closeModal('addProductModal')">✕</span></div>
+            <div class="modal-inner-body">
+                <form onsubmit="submitFormWithoutPageLeave(event, '/add_product_manager')">
+                    <div class="input-group"><label>اسم الموديل</label><input type="text" name="name" required></div>
+                    <div class="input-group"><label>نوع القماش</label><input type="text" name="fabric" required></div>
+                    <div class="input-group"><label>نوع التصميم</label><input type="text" name="design" required></div>
+                    <div class="input-group"><label>الكمية المتوفرة</label><input type="text" name="quantity" required oninput="this.value = convertArabicNumbers(this.value).replace(/[^0-9]/g, '')"></div>
+                    <div class="input-group"><label>سعر الشراء الفعلي</label><input type="text" name="purchase_price" required oninput="formatInputMoney(this)"></div>
+                    <div class="input-group"><label>سعر البيع النهائي</label><input type="text" name="selling_price" required oninput="formatInputMoney(this)"></div>
+                    <div class="bahera-submit-center-container"><button type="submit" class="bahera-submit-btn" style="background: linear-gradient(135deg, #4caf50, #81c784);">اضافة</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="productEditModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-inner-header"><span style="color: var(--accent-gold);"><i class="fa-solid fa-lock"></i> تعديل وتسعير منتج بالمخزن</span><span style="cursor: pointer; color: var(--text-secondary);" onclick="closeModal('productEditModal')">✕</span></div>
+            <div class="modal-inner-body">
+                <form onsubmit="submitFormWithoutPageLeave(event, '/edit_product')">
+                    <input type="hidden" name="id" id="edit_p_id">
+                    <div class="input-group"><label>اسم الموديل</label><input type="text" name="name" id="edit_p_name" required></div>
+                    <div class="input-group"><label>نوع القماش</label><input type="text" name="fabric" id="edit_p_fabric" required></div>
+                    <div class="input-group"><label>التصميم</label><input type="text" name="design" id="edit_p_design" required></div>
+                    <div class="input-group"><label>الكمية</label><input type="text" name="quantity" id="edit_p_qty" required oninput="this.value = convertArabicNumbers(this.value).replace(/[^0-9]/g, '')"></div>
+                    <div class="input-group"><label>سعر الشراء</label><input type="text" name="purchase_price" id="edit_p_purchase" required oninput="formatInputMoney(this)"></div>
+                    <div class="input-group"><label>سعر البيع للجمهور</label><input type="text" name="selling_price" id="edit_p_selling" required oninput="formatInputMoney(this)"></div>
+                    <div class="input-group"><label>سعر الخصم</label><input type="text" name="discount_price" id="edit_p_discount" value="0" oninput="formatInputMoney(this)"></div>
+                    <div class="bahera-submit-center-container"><button type="submit" class="bahera-submit-btn" style="background: linear-gradient(135deg, var(--accent-gold), #b5942b);">حفظ التعديلات</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // 🧠 دالة تشغيل محرك الفرز الذكي: تملي الحقول وتفرغ الـ textarea آلياً فوراً لمنع التشتيت
+    function runSmartAIParser() {
+        let textareaEl = document.getElementById('aiRawText');
+        let rawText = textareaEl.value.trim();
+        if(!rawText) { alert('⚠️ الرجاء لصق رسالة أو كليشة الزبون أولاً!'); return; }
+        
+        rawText = convertArabicNumbers(rawText);
+        let fd = new FormData();
+        fd.append('cliq_text', rawText);
+        
+        fetch('/parse_smart_cliq', { method: 'POST', body: fd })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('order_name').value = data.customer_name;
+            document.getElementById('order_phone').value = convertArabicNumbers(data.phone);
+            document.getElementById('order_gov').value = data.governorate;
+            document.getElementById('order_address').value = data.address;
+            document.getElementById('order_prod').value = data.product_name;
+            document.getElementById('order_qty').value = convertArabicNumbers(data.qty);
+            
+            // حماية وحفظ دقة الأسعار الكليّة والآلاف بدون تضخم أصفار
+            let cleanPrice = parseInt(data.single_price);
+            if(!isNaN(cleanPrice)) {
+                document.getElementById('order_price').value = cleanPrice.toLocaleString('en-US').replace(/,/g, '.');
+            }
+            
+            // 🧹 مسح حقل كليشة الذكاء الاصطناعي تلقائياً لتهيئة الطلب التالي
+            textareaEl.value = "";
+        })
+        .catch(err => alert('حدث خطأ أثناء الاتصال بمحرك الفرز.'));
+    }
+
+    // 🚚 دالة زر الشحن الجماعي بيد الشركة الحصرية لمدير النظام
+    function executeBulkShipmentToDelivery() {
+        if(!confirm("هل أنت متأكد من تحويل كافة الطلبات الجديدة وقيد التجهيز إلى (بيد شركة الشحن / توصيل) دفعة واحدة؟")) return;
+        fetch('/bulk_ship_to_delivery', { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+            if(data.status === 'success') {
+                alert('✅ تم بنجاح تحويل ' + data.updated_count + ' طلبات إلى حالة (توصيل) وبيد الشركة!');
+                window.location.reload();
+            } else { alert('خطأ: ' + data.message); }
+        }).catch(() => alert('فشل الاتصال بالخادم'));
+    }
+
+    // دالة حصرية للمدير لمعالجة وتغيير يوزرات الكادر والباسوردات والطرد الفوري لحماية الحسابات
+    function submitStaffModificationForm(event) {
+        event.preventDefault();
+        let form = event.target; let fd = new FormData(form);
+        fetch('/modify_staff_credentials', { method: 'POST', body: fd })
+        .then(res => res.json())
+        .then(data => {
+            alert(data.message || 'تم تحديث بيانات حساب الموظف المقفل بنجاح!');
+            if(data.status === 'success') {
+                form.reset();
+                if(data.force_logout === 'true') { window.location.href = '/logout'; } else { window.location.reload(); }
+            }
+        });
+    }
+
+    // دالات تبديل الثيمات والخلفيات المخزونة بمتصفح المستخدم للراحة التامة بالشغل
+    function toggleSystemThemeMode() { document.body.classList.toggle('light-theme'); localStorage.setItem('theme', document.body.classList.contains('light-theme') ? 'light' : 'dark'); }
+    function toggleSystemBackgroundStyle() { document.body.classList.toggle('alt-background'); localStorage.setItem('bgStyle', document.body.classList.contains('alt-background') ? 'alt' : 'normal'); }
+    
+    // استرجاع الإعدادات المفضلة للمظهر عند فتح لوحة القيادة
+    if(localStorage.getItem('theme') === 'light') document.body.classList.add('light-theme');
+    if(localStorage.getItem('bgStyle') === 'alt') document.body.classList.add('alt-background');
+
+    function executeAdvancedSearch(event) {
+        event.preventDefault();
+        let form = event.target; let fd = new FormData(form);
+        fetch('/advanced_search_engine', { method: 'POST', body: fd })
+        .then(res => res.json())
+        .then(orders => {
+            const tableWrapper = document.getElementById('searchResultsTableWrapper');
+            const tbody = document.getElementById('searchResultsTableBody');
+            tbody.innerHTML = "";
+            if(orders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--text-secondary);">⚠️ لم يتم العثور على أي طلبات مطابقة لخيارات البحث!</td></tr>`;
+                tableWrapper.style.display = "block"; return;
+            }
+            orders.forEach(order => {
+                let formattedPrice = parseInt(order.total_price).toLocaleString('en-US').replace(/,/g, '.') + ' د.ع';
+                let pillClass = order.status === 'جديد' ? 'pill-new' : order.status === 'تجهيز' ? 'pill-process' : order.status === 'توصيل' ? 'pill-delivery' : order.status === 'مكتمل' ? 'pill-success' : 'pill-returned';
+                let row = `<tr><td>#${order.id}</td><td><span style="font-family: monospace; font-size:11px; background:var(--bg-input); padding:3px 6px; border-radius:4px; color:var(--accent-gold); border:1px dashed rgba(212,175,55,0.3);"><i class="fa-solid fa-qrcode"></i> ${order.barcode_data}</span></td><td><strong>${order.customer_name}</strong></td><td style="color:var(--accent-pink); font-weight:bold;">${order.phone}</td><td>${order.governorate}</td><td>${order.address}</td><td><span style="background: rgba(244,143,177,0.1); padding: 4px 8px; border-radius: 6px; color: var(--accent-pink);">${order.product_name}</span></td><td>${order.qty} ق</td><td style="color:#81c784; font-weight:bold;">${formattedPrice}</td><td><span class="status-pill ${pillClass}">${order.status}</span></td><td><div class="actions-dropdown-container"><button class="actions-trigger-btn" onclick="toggleDropdownMenu(event, this)">الإجراءات <i class="fa-solid fa-chevron-down"></i></button><div class="actions-dropdown-menu"><button class="dropdown-menu-item" onclick="openOrderEditModal('${order.id}','${order.customer_name}','${order.phone}','${order.governorate}','${order.address}','${order.product_name}','${order.qty}','${order.total_price}','${order.delivery_agent}')">✏️ تعديل</button><button class="dropdown-menu-item delete-item-btn" style="color:#ff5252;" onclick="deleteItemInPlace(event, '/delete_order/${order.id}')">❌ حذف</button></div></div></td></tr>`;
+                tbody.innerHTML += row;
+            });
+            tableWrapper.style.display = "block";
+        });
+    }
+
+    function submitFormWithoutPageLeave(event, url) {
+        event.preventDefault();
+        let form = event.target; let fd = new FormData(form);
+        fetch(url, { method: 'POST', body: fd }).then(res => res.json()).then(data => {
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); form.reset();
+            fetch(window.location.href).then(res => res.text()).then(html => {
+                let parser = new DOMParser(); let doc = parser.parseFromString(html, 'text/html');
+                if(document.getElementById('liveOrdersTableWrapper')) document.getElementById('liveOrdersTableWrapper').innerHTML = doc.getElementById('liveOrdersTableWrapper').innerHTML;
+                if(document.getElementById('liveProcessingTableWrapper')) document.getElementById('liveProcessingTableWrapper').innerHTML = doc.getElementById('liveProcessingTableWrapper').innerHTML;
+                if(document.getElementById('liveInventoryTableWrapper')) document.getElementById('liveInventoryTableWrapper').innerHTML = doc.getElementById('liveInventoryTableWrapper').innerHTML;
+                if(document.getElementById('liveActivityLogWrapper')) document.getElementById('liveActivityLogWrapper').innerHTML = doc.getElementById('liveActivityLogWrapper').innerHTML;
+                if(document.getElementById('liveFinanceWrapper')) document.getElementById('liveFinanceWrapper').innerHTML = doc.getElementById('liveFinanceWrapper').innerHTML;
+                applyThousandsSeparator();
+            });
+        });
+    }
+
+    function deleteItemInPlace(event, url) {
+        event.preventDefault();
+        if(confirm("هل أنت متأكد من الحذف نهائياً؟")) {
+            fetch(url, { method: 'POST' }).then(() => {
+                fetch(window.location.href).then(res => res.text()).then(html => {
+                    let parser = new DOMParser(); let doc = parser.parseFromString(html, 'text/html');
+                    if(document.getElementById('liveOrdersTableWrapper')) document.getElementById('liveOrdersTableWrapper').innerHTML = doc.getElementById('liveOrdersTableWrapper').innerHTML;
+                    if(document.getElementById('liveProcessingTableWrapper')) document.getElementById('liveProcessingTableWrapper').innerHTML = doc.getElementById('liveProcessingTableWrapper').innerHTML;
+                    if(document.getElementById('liveInventoryTableWrapper')) document.getElementById('liveInventoryTableWrapper').innerHTML = doc.getElementById('liveInventoryTableWrapper').innerHTML;
+                    applyThousandsSeparator();
+                    if(document.getElementById('searchPage').classList.contains('active-page')) { document.querySelector('#searchPage form').requestSubmit(); }
+                });
+            });
+        }
+    }
+
+    function toggleDropdownMenu(event, buttonEl) {
+        event.stopPropagation();
+        document.querySelectorAll('.actions-dropdown-menu').forEach(menu => { if (menu !== buttonEl.nextElementSibling) menu.classList.remove('show-menu'); });
+        buttonEl.nextElementSibling.classList.toggle('show-menu');
+    }
+
+    document.addEventListener('click', function() { document.querySelectorAll('.actions-dropdown-menu').forEach(menu => menu.classList.remove('show-menu')); });
+
+    function openOrderEditModal(id, name, phone, gov, address, prod, qty, price, agent) {
+        document.getElementById('edit_o_id').value = id; document.getElementById('edit_o_name').value = name; document.getElementById('edit_o_phone').value = convertArabicNumbers(phone); document.getElementById('edit_o_gov').value = gov; document.getElementById('edit_o_address').value = address; document.getElementById('edit_o_prod').value = prod; document.getElementById('edit_o_qty').value = convertArabicNumbers(qty); document.getElementById('edit_o_price').value = parseInt(price).toLocaleString('en-US').replace(/,/g, '.'); document.getElementById('edit_o_agent').value = agent;
+        openModal('orderEditModal');
+    }
+
+    function openSidebarMenu() { document.getElementById('lamsaSidebar').classList.add('open-sidebar'); document.getElementById('sidebarOverlay').classList.add('show-overlay'); }
+    function closeSidebarMenu() { document.getElementById('lamsaSidebar').classList.remove('open-sidebar'); document.getElementById('sidebarOverlay').classList.remove('show-overlay'); }
+
+    function navigationRouter(pageId, shortTitle, menuElement) {
+        document.querySelectorAll('.isolated-view-page').forEach(page => page.classList.remove('active-page'));
+        document.querySelectorAll('.menu-item-link').forEach(link => link.classList.remove('active-link'));
+        let targetPage = document.getElementById(pageId);
+        if(targetPage) {
+            targetPage.classList.add('active-page'); document.getElementById('topDynamicTitle').textContent = shortTitle;
+            if(menuElement) { menuElement.classList.add('active-link'); } else { let backupLink = document.getElementById('link-' + pageId); if(backupLink) backupLink.classList.add('active-link'); }
+        }
+        closeSidebarMenu();
+    }
+
+    // 🔒 القفل الحديدي المشدد لـ 11 رقم: يمنع الحروف والرموز والأرقام الزائدة في كل هواتف الموقع
+    function validatePhoneLimit(inputElement) { 
+        inputElement.value = convertArabicNumbers(inputElement.value).replace(/[^\d]/g, ''); 
+        if (inputElement.value.length > 11) { inputElement.value = inputElement.value.slice(0, 11); } 
+    }
+    
+    // دالة فحص وتجميل الفواصل النقطية وحفظ دقة أرقام الآلاف مية بالمية في الموقع كاملاً
+    function applyThousandsSeparator() { 
+        document.querySelectorAll('.price-format-cell').forEach(cell => { 
+            let num = parseInt(cell.textContent.trim().replace(/[^\d]/g, '')); 
+            if(!isNaN(num)) { cell.textContent = num.toLocaleString('en-US').replace(/,/g, '.') + ' د.ع'; } 
+        }); 
+    }
+    window.addEventListener('DOMContentLoaded', applyThousandsSeparator);
+    
+    function formatInputMoney(input) { 
+        let value = convertArabicNumbers(input.value).replace(/[^\d]/g, ''); 
+        if(value) { input.value = parseInt(value).toLocaleString('en-US').replace(/,/g, '.'); } 
+    }
+    
+    function filterOrdersAdvanced() { let q = convertArabicNumbers(document.getElementById("orderPhoneSearch").value.trim().toLowerCase()); document.querySelectorAll("#ordersLogPage .adv-order-row").forEach(r => { let text = r.textContent.toLowerCase(); r.style.display = (text.includes(q)) ? "" : "none"; }); }
+    function filterProcessingAdvanced() { let govQ = document.getElementById("procFilterGov").value; let statusQ = document.getElementById("procFilterStatus").value; document.querySelectorAll(".proc-order-row").forEach(r => { let gov = r.querySelector(".p-gov").textContent.trim(); let status = r.querySelector(".status-pill").value; r.style.display = ((govQ === "" || gov === govQ) && (statusQ === "" || status === statusQ)) ? "" : "none"; }); }
+    function filterInventoryTable() { let q = document.getElementById("prodSearchInput").value.toLowerCase(); document.querySelectorAll("#inventoryTable tbody tr").forEach(r => { r.style.display = (r.querySelector(".inv-name").textContent.toLowerCase().includes(q) || r.querySelector(".inv-fabric").textContent.toLowerCase().includes(q)) ? "" : "none"; }); }
+
+    function changeStatusOnTheFly(orderId, selectEl) {
+        let val = selectEl.value; selectEl.className = "status-pill";
+        if(val=='جديد') selectEl.classList.add('pill-new'); else if(val=='تجهيز') selectEl.classList.add('pill-process'); else if(val=='توصيل') selectEl.classList.add('pill-delivery'); else if(val=='مكتمل') selectEl.classList.add('pill-success'); else if(val=='راجع') selectEl.classList.add('pill-returned');
+        let fd = new FormData(); fd.append('status', val); fetch('/change_status/' + orderId, { method: 'POST', body: fd });
+    }
+
+    function openProductEditModal(id, name, fabric, design, qty, purchase, selling, discount) {
+        document.getElementById('edit_p_id').value = id; document.getElementById('edit_p_name').value = name; document.getElementById('edit_p_fabric').value = fabric; document.getElementById('edit_p_design').value = design; document.getElementById('edit_p_qty').value = convertArabicNumbers(qty);
+        document.getElementById('edit_p_purchase').value = parseInt(purchase).toLocaleString('en-US').replace(/,/g, '.');
+        document.getElementById('edit_p_selling').value = parseInt(selling).toLocaleString('en-US').replace(/,/g, '.');
+        document.getElementById('edit_p_discount').value = parseInt(discount).toLocaleString('en-US').replace(/,/g, '.');
+        openModal('productEditModal');
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    
+    function convertArabicNumbers(str) { 
+        if(!str) return "";
+        const ar = [/٠/g, /١/g, /٢/g, /٣/g, /٤/g, /٥/g, /٦/g, /٧/g, /٨/g, /٩/g]; 
+        for (let i = 0; i < 10; i++) { str = str.replace(ar[i], i); } 
+        return str; 
+    }
+
+    setInterval(() => {
+        const now = new Date();
+        document.getElementById('live-clock').textContent = now.toLocaleDateString('ar-IQ') + ' | ' + now.toLocaleTimeString('ar-IQ', {hour: '2-digit', minute:'2-digit'});
+    }, 1000);
+</script>
+</body>
+</html>
